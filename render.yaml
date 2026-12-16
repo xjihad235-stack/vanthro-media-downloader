@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: vanthro-media-downloader
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: |
+      apt-get update && apt-get install -y ffmpeg || true
+      pip install --upgrade pip
+      pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.5
+      - key: VANTHRO_MAX_DOWNLOAD_SIZE_MB
+        value: 200
+      - key: VANTHRO_MAX_PROCESSING_SECONDS
+        value: 180
+      - key: VANTHRO_TEMP_TTL_SECONDS
+        value: 600
+      - key: VANTHRO_RATE_LIMIT
+        value: 30/minute
+      - key: VANTHRO_ENVIRONMENT
+        value: production
